@@ -6367,6 +6367,24 @@ async def test_groq_web_search_tool_domain_filters(allow_model_requests: None, g
 
 
 @pytest.mark.parametrize(
+    ('tool', 'expected'),
+    [
+        pytest.param(WebSearchTool(allowed_domains=[]), {'include_domains': []}, id='empty-allowed'),
+        pytest.param(WebSearchTool(blocked_domains=[]), {'exclude_domains': []}, id='empty-blocked'),
+        pytest.param(
+            WebSearchTool(allowed_domains=[], blocked_domains=[]),
+            {'include_domains': [], 'exclude_domains': []},
+            id='both-empty',
+        ),
+    ],
+)
+def test_groq_web_search_tool_preserves_empty_domain_filters(tool: WebSearchTool, expected: dict[str, list[str]]):
+    m = GroqModel('compound-beta', provider=GroqProvider(api_key='test'))
+    _, search_settings = m._get_native_tools(ModelRequestParameters(native_tools=[tool]))  # pyright: ignore[reportPrivateUsage]
+    assert search_settings == expected
+
+
+@pytest.mark.parametrize(
     ('model_name', 'profile', 'expected'),
     [
         pytest.param('openai/gpt-oss-20b', None, frozenset[type[WebSearchTool]](), id='non-compound'),

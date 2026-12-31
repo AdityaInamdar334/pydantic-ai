@@ -160,9 +160,9 @@ def map_web_search_tool_param(tool: WebSearchTool) -> responses.WebSearchToolPar
             type='approximate', **tool.user_location
         )
     filters = responses.web_search_tool_param.Filters()
-    if tool.allowed_domains:
+    if tool.allowed_domains is not None:
         filters['allowed_domains'] = tool.allowed_domains
-    if tool.blocked_domains:
+    if tool.blocked_domains is not None:
         # The OpenAI API supports this field, but the SDK's `Filters` does not include it yet.
         cast(dict[str, object], filters)['blocked_domains'] = tool.blocked_domains
     if filters:

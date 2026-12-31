@@ -685,9 +685,9 @@ class GroqModel(Model[AsyncGroq]):
                 # Compound models run web search implicitly, so we forward only the domain filters
                 # (as `search_settings`) rather than emitting a tool definition.
                 ss: SearchSettings = {}
-                if tool.allowed_domains:
+                if tool.allowed_domains is not None:
                     ss['include_domains'] = tool.allowed_domains
-                if tool.blocked_domains:
+                if tool.blocked_domains is not None:
                     ss['exclude_domains'] = tool.blocked_domains
                 if ss:
                     search_settings = ss

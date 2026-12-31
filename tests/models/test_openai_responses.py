@@ -21844,3 +21844,27 @@ async def test_openai_responses_image_generation_partial_image_output_format_nul
                 pass
 
     assert [part.content.media_type for part in streamed.get().parts if isinstance(part, FilePart)] == ['image/jpeg']
+
+
+@pytest.mark.parametrize(
+    ('tool', 'expected_filters'),
+    [
+        pytest.param(WebSearchTool(allowed_domains=[]), {'allowed_domains': []}, id='empty-allowed'),
+        pytest.param(WebSearchTool(blocked_domains=[]), {'blocked_domains': []}, id='empty-blocked'),
+        pytest.param(
+            WebSearchTool(allowed_domains=[], blocked_domains=[]),
+            {'allowed_domains': [], 'blocked_domains': []},
+            id='both-empty',
+        ),
+    ],
+)
+def test_openai_responses_map_web_search_tool_preserves_empty_domain_filters(
+    tool: WebSearchTool, expected_filters: dict[str, list[str]]
+):
+    from pydantic_ai.models.openai._native_tools import map_web_search_tool_param
+
+    assert map_web_search_tool_param(tool) == {
+        'type': 'web_search',
+        'search_context_size': 'medium',
+        'filters': expected_filters,
+    }
